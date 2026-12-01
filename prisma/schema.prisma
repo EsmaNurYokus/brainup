@@ -1,0 +1,112 @@
+// BrainUp - Aktif öğrenme platformu
+// PostgreSQL şeması
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Modul {
+  bilgi
+  genel_kultur
+  dil
+}
+
+enum Rol {
+  user
+  admin
+}
+
+enum Zorluk {
+  kolay
+  orta
+  zor
+}
+
+enum QuizTip {
+  hazir
+  topluluk
+}
+
+enum DogruSik {
+  A
+  B
+  C
+  D
+}
+
+model User {
+  id          Int        @id @default(autoincrement())
+  adSoyad     String
+  email       String     @unique
+  sifreHash   String
+  rol         Rol        @default(user)
+  createdAt   DateTime   @default(now())
+  quizPacks   QuizPack[]
+}
+
+model Category {
+  id         Int         @id @default(autoincrement())
+  ad         String
+  modul      Modul
+  createdAt  DateTime    @default(now())
+  flashcards Flashcard[]
+  quizPacks  QuizPack[]
+
+  @@unique([ad, modul])
+}
+
+model Flashcard {
+  id         Int      @id @default(autoincrement())
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  onYuz      String
+  arkaYuz    String
+  createdAt  DateTime @default(now())
+}
+
+model Word {
+  id        Int      @id @default(autoincrement())
+  ingilizce String
+  turkce    String
+  createdAt DateTime @default(now())
+}
+
+model QuizPack {
+  id           Int            @id @default(autoincrement())
+  baslik       String
+  categoryId   Int
+  category     Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  modul        Modul
+  zorluk       Zorluk
+  tip          QuizTip
+  olusturanId  Int?
+  olusturan    User?          @relation(fields: [olusturanId], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+  questions    QuizQuestion[]
+}
+
+model QuizQuestion {
+  id         Int      @id @default(autoincrement())
+  quizPackId Int
+  quizPack   QuizPack @relation(fields: [quizPackId], references: [id], onDelete: Cascade)
+  soruMetni  String
+  sikA       String
+  sikB       String
+  sikC       String
+  sikD       String
+  dogruSik   DogruSik
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  adSoyad   String
+  email     String
+  konu      String
+  mesaj     String
+  createdAt DateTime @default(now())
+}

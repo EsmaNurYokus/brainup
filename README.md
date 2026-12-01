@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BrainUp
 
-## Getting Started
+Aktif öğrenme platformu — bilgi kartları (flip card) ve quizler.
+Modüller: **Bilgi**, **Genel Kültür**, **Dil (İngilizce)**, **Yarışma**.
 
-First, run the development server:
+## Teknolojiler
+
+- Next.js 16 (App Router, React 19)
+- Tailwind CSS v4
+- PostgreSQL + Prisma ORM 7 (pg adapter)
+- Özel oturum yönetimi (jose + bcryptjs)
+- Zod ile form doğrulama
+
+## Geliştirme
+
+İlk kez kurulum:
+
+```bash
+cp .env.example .env   # Ardından .env içindeki değerleri kendinize göre doldurun
+npm install
+npm run db:dev    # Yerel Prisma Postgres dev server (ayrı terminal)
+npm run db:push   # Şemayı veritabanına uygula
+npm run db:seed   # Admin + örnek içerikleri yükle
+```
+
+Geliştirme sunucusunu başlat:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tarayıcıda <http://localhost:3000> adresini aç.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Üretim Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Ortam Değişkenleri
 
-To learn more about Next.js, take a look at the following resources:
+`.env.example` dosyasını `.env` olarak kopyalayıp doldurun. `.env` asla repoya eklenmemelidir.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Değişken | Açıklama |
+| --- | --- |
+| `DATABASE_URL` / `DIRECT_DATABASE_URL` | PostgreSQL bağlantı adresi |
+| `SESSION_SECRET` | Oturum imzalama anahtarı (en az 32 karakter, rastgele). Üretmek için: `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seed ile oluşturulan yönetici hesabı (şifre en az 12 karakter) |
+| `DEMO_PASSWORD` | Opsiyonel. Tanımlanırsa `demo@brainup.local` demo hesabı oluşturulur. Üretimde boş bırakın. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Kodda varsayılan şifre bulunmaz; hesaplar yalnızca `.env` içindeki değerlerle oluşturulur.
 
-## Deploy on Vercel
+## Klasör Yapısı
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/
+├── (root)        Ana sayfa, layout, globals
+├── lib/          Prisma client, oturum, DAL, validators, modül helper'ları
+├── components/   Navbar, Footer, FlipCard, QuizPlayer, vb.
+├── actions/      Server actions (auth, quiz, admin, contact)
+├── bilgi/        Bilgi modülü (kategori, kart, quiz)
+├── genel-kultur/ Genel Kültür modülü
+├── dil/          Dil modülü (kelimelik, quiz)
+├── hazirla/      Üye quiz oluşturma
+├── yarisma/      Tarayıcıda çoklu oyuncu yarışma
+└── admin/        Yönetici paneli
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+prisma/
+├── schema.prisma   Tüm modeller
+└── seed.ts         Demo veri yükleyici
+```
+
+## Notlar
+
+- Yarışma modülü tamamen client-side çalışır; sonuçlar sunucuya kaydedilmez.
+- Tüm testler 10 sorudan oluşur. 10'dan fazla soru içeren paketlerde rastgele 10 seçilir.
+- Üyelerin Hazırla ekranında 10 sorudan az içerikli paketler "yayında değil" uyarısıyla işaretlenir; topluluk listesinde de soru sayısı yazılı şekilde görünür.
