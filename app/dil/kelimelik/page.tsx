@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/app/lib/db";
 import WordCardClient from "@/app/components/WordCardClient";
+import { shuffle } from "@/app/lib/shuffle";
 
 export const metadata = { title: "Kelimelik — BrainUp" };
 
@@ -20,7 +21,7 @@ export default async function Page() {
         kelimeye geç.
       </p>
       <div className="mt-8">
-        <WordCardClient words={words} />
+        <WordCardClient words={shuffle(words)} />
       </div>
     </div>
   );

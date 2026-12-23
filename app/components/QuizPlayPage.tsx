@@ -3,15 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/db";
 import QuizPlayer from "@/app/components/QuizPlayer";
 import { MODUL_AD, MODUL_BASE, type ModulKey } from "@/app/lib/modules";
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+import { shuffle } from "@/app/lib/shuffle";
 
 export default async function QuizPlayPage({
   modul,

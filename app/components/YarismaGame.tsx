@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { shuffle } from "@/app/lib/shuffle";
 
 type Q = {
   id: number;
@@ -18,37 +19,39 @@ type Pack = { id: number; baslik: string; questions: Q[] };
 
 type Setup = { oyuncular: string[]; packId: number };
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+// Kurulum, YarismaSetup tarafından oyuna geçmeden önce yazılır ve oyun boyunca değişmez.
+const abone = () => () => {};
+
+function kurulumuOku(): string {
+  try {
+    return sessionStorage.getItem("brainup_yarisma") ?? "";
+  } catch {
+    return "";
   }
-  return a;
+}
+
+function kurulumuCoz(ham: string | null): Setup | null {
+  if (!ham) return null;
+  try {
+    return JSON.parse(ham) as Setup;
+  } catch {
+    return null;
+  }
 }
 
 export default function YarismaGame({ packs }: { packs: Pack[] }) {
   const router = useRouter();
-  const [setup, setSetup] = useState<Setup | null>(null);
+  // Sunucuda null, tarayıcıda kayıtlı kurulum (yoksa boş metin)
+  const ham = useSyncExternalStore(abone, kurulumuOku, () => null);
+  const setup = useMemo(() => kurulumuCoz(ham), [ham]);
   const [tur, setTur] = useState(0); // hangi sorudayız
   const [secim, setSecim] = useState<"A" | "B" | "C" | "D" | null>(null);
   const [puanlar, setPuanlar] = useState<number[]>([]);
   const [bitti, setBitti] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("brainup_yarisma");
-      if (!raw) {
-        router.replace("/yarisma");
-        return;
-      }
-      const s = JSON.parse(raw) as Setup;
-      setSetup(s);
-      setPuanlar(s.oyuncular.map(() => 0));
-    } catch {
-      router.replace("/yarisma");
-    }
-  }, [router]);
+    if (ham !== null && !setup) router.replace("/yarisma");
+  }, [ham, setup, router]);
 
   const pack = useMemo(() => {
     if (!setup) return null;
@@ -87,7 +90,7 @@ export default function YarismaGame({ packs }: { packs: Pack[] }) {
     setSecim(h);
     if (h === soru.dogruSik) {
       const yeni = puanlar.slice();
-      yeni[aktifOyuncuIdx] += 10;
+      yeni[aktifOyuncuIdx] = (yeni[aktifOyuncuIdx] ?? 0) + 10;
       setPuanlar(yeni);
     }
   }
@@ -103,7 +106,7 @@ export default function YarismaGame({ packs }: { packs: Pack[] }) {
 
   if (bitti) {
     const siralama = setup.oyuncular
-      .map((isim, i) => ({ isim, puan: puanlar[i] }))
+      .map((isim, i) => ({ isim, puan: puanlar[i] ?? 0 }))
       .sort((a, b) => b.puan - a.puan);
     const kazanan = siralama[0];
 
@@ -159,7 +162,7 @@ export default function YarismaGame({ packs }: { packs: Pack[] }) {
     );
   }
 
-  const oyuncuPuanlari = setup.oyuncular.map((isim, i) => ({ isim, puan: puanlar[i] }));
+  const oyuncuPuanlari = setup.oyuncular.map((isim, i) => ({ isim, puan: puanlar[i] ?? 0 }));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">

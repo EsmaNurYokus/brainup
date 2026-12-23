@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import FlipCard from "./FlipCard";
+import { shuffle } from "@/app/lib/shuffle";
 
 type Card = { id: number; onYuz: string; arkaYuz: string };
 
@@ -10,17 +11,9 @@ type Props = {
   emptyText?: string;
 };
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 export default function FlashcardViewer({ cards, emptyText }: Props) {
-  const [list, setList] = useState(() => shuffle(cards));
+  // İlk sıra sunucuda karıştırılır; burada karıştırmak sunucu/tarayıcı uyuşmazlığı yaratır.
+  const [list, setList] = useState(cards);
   const [i, setI] = useState(0);
 
   if (list.length === 0) {
@@ -34,7 +27,7 @@ export default function FlashcardViewer({ cards, emptyText }: Props) {
   const c = list[i];
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <FlipCard front={c.onYuz} back={c.arkaYuz} />
+      <FlipCard key={c.id} front={c.onYuz} back={c.arkaYuz} />
       <div className="flex items-center justify-between">
         <button
           onClick={() => setI((p) => Math.max(0, p - 1))}

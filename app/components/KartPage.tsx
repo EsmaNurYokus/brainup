@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/app/lib/db";
 import FlashcardViewer from "@/app/components/FlashcardViewer";
 import { MODUL_AD, MODUL_BASE, type ModulKey } from "@/app/lib/modules";
+import { shuffle } from "@/app/lib/shuffle";
 
 export default async function KartPage({
   modul,
@@ -39,7 +40,7 @@ export default async function KartPage({
         Karta bak, düşün ve cevap için karta tıkla.
       </p>
       <div className="mt-8">
-        <FlashcardViewer cards={category.flashcards} />
+        <FlashcardViewer cards={shuffle(category.flashcards)} />
       </div>
     </div>
   );

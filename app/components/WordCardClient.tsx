@@ -6,9 +6,8 @@ import FlipCard from "./FlipCard";
 type Word = { id: number; ingilizce: string; turkce: string };
 
 export default function WordCardClient({ words }: { words: Word[] }) {
-  const [idx, setIdx] = useState(() =>
-    words.length ? Math.floor(Math.random() * words.length) : 0,
-  );
+  // Kelimeler sunucuda karıştırılmış gelir, bu yüzden ilk kelime zaten rastgeledir.
+  const [idx, setIdx] = useState(0);
 
   if (words.length === 0) {
     return (
