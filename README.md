@@ -3,6 +3,12 @@
 Aktif öğrenme platformu — bilgi kartları (flip card) ve quizler.
 Modüller: **Bilgi**, **Genel Kültür**, **Dil (İngilizce)**, **Yarışma**.
 
+![BrainUp ana sayfası](docs/ana-sayfa.png)
+
+| Quiz | Bilgi kartı | Yarışma |
+|---|---|---|
+| ![Quiz ekranı](docs/quiz.png) | ![Bilgi kartı](docs/bilgi-karti.png) | ![Yarışma ekranı](docs/yarisma.png) |
+
 ## Teknolojiler
 
 - Next.js 16 (App Router, React 19)
@@ -19,6 +25,7 @@ Modüller: **Bilgi**, **Genel Kültür**, **Dil (İngilizce)**, **Yarışma**.
 cp .env.example .env   # Ardından .env içindeki değerleri kendinize göre doldurun
 npm install
 npm run db:dev    # Yerel Prisma Postgres dev server (ayrı terminal)
+npx prisma generate   # Prisma istemcisini oluştur
 npm run db:push   # Şemayı veritabanına uygula
 npm run db:seed   # Admin + örnek içerikleri yükle
 ```
